@@ -63,7 +63,7 @@ GAMES.trace = (st, d) => {
 };
 GAMES.firstsound = (st, d) => {
   const names = JAMO.map(j => j[0]); const pool = wordsWith(w => names.includes(choOf(w.ko))); const k = pick(pool); const w = W[k]; const c = choOf(w.ko);
-  const nm = JAMO.find(j => j[0] === c)[1]; const opts = shuffle([c, ...sample(names.filter(x => x !== c), d === 3 ? 3 : 2)]);
+  const nm = JAMO.find(j => j[0] === c)[1]; const opts = shuffle([c, ...sample(names.filter(x => x !== c), K(d) - 1)]);
   const first = w.ko[0];
   setPrompt(`${w.ko}, 무슨 소리로 시작할까?`, [[`${w.ko}!`, 'ko'], [`${first}, ${first}, ${w.ko}. 무슨 글자로 시작할까?`, 'ko']]);
   st.append(mk('word-pic', pic(k) + `<em>${d === 3 ? w.ko : '?' + w.ko.slice(1)}</em>`));
@@ -77,7 +77,7 @@ GAMES.firstsound = (st, d) => {
 };
 GAMES.hanbuild = (st, d) => {
   const vow = d >= 3 ? pick(['ㅏ', 'ㅗ', 'ㅣ', 'ㅜ']) : 'ㅏ'; const cons = ['ㄱ', 'ㄴ', 'ㄷ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅎ'];
-  const c = pick(cons); const target = syl(c, vow); const opts = shuffle([c, ...sample(cons.filter(x => x !== c), 2)]);
+  const c = pick(cons); const target = syl(c, vow); const opts = shuffle([c, ...sample(cons.filter(x => x !== c), K(d) - 1)]);
   const nm = x => JAMO.find(j => j[0] === x)[1];
   setPrompt(`${target}를 만들어 볼까?`, [[`${target}! ${target}를 만들어 볼까?`, 'ko']]);
   const eq = mk('build-eq', `<span class="slot">?</span><i>+</i><span class="tile v">${vow}</span><i>=</i><span class="slot res ghost">${target}</span>`);

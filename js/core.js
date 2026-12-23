@@ -8,7 +8,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const jong = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
 const ya = w => w + (jong(w) ? '이야' : '야'), eun = w => w + (jong(w) ? '은' : '는'), eul = w => w + (jong(w) ? '을' : '를'), iga = w => w + (jong(w) ? '이' : '가');
 const pic = (k, cls = '') => `<img class="pic ${cls}" src="img/${k}.webp" alt="" draggable="false">`;
-const ROUNDS = 3;
+const ROUNDS = 5; /* 놀이마다 다르게 하려면 data.js 놀이 목록의 여섯째 칸 */
 
 /* ---------- 저장 ---------- */
 const KEY = 'dugeun-park-v2';
@@ -70,7 +70,8 @@ let cur = null; const GAMES = {}; const GAMES_META = {}; GAME_LIST.forEach(g => 
 const locked = () => !cur || cur.locked;
 let promptParts = [];
 function hostDo(c) { const h = $('#host'); if (!h) return; h.classList.remove('dance', 'tilt'); void h.offsetWidth; h.classList.add(c); }
-function setPrompt(text, parts) { $('#prompt').textContent = text; promptParts = parts || [[text, 'ko']]; say(promptParts); }
+let building = false;
+function setPrompt(text, parts) { $('#prompt').textContent = text; promptParts = parts || [[text, 'ko']]; if (!building) say(promptParts); }
 
 function renderMap() {
   const tabs = $('#tabs'); tabs.innerHTML = '';
@@ -83,10 +84,10 @@ function renderMap() {
   const sel = tabs.querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
   const grid = $('#rides'); grid.innerHTML = ''; const c = CATS.find(x => x.id === S.tab) || CATS[0];
   grid.style.setProperty('--tc', c.color);
-  GAME_LIST.filter(g => g.cat === c.id && g.min <= S.age).forEach(g => {
+  GAME_LIST.filter(g => g.cat === c.id).sort((a, b) => a.min - b.min).forEach(g => {
     const b = document.createElement('button'); b.className = 'ride';
     const got = S.stickers.filter(s => s.g === g.id).length;
-    b.innerHTML = `<span class="ride-pic">${pic(g.icon)}</span><span class="ride-name">${g.name}</span><span class="ride-got">${got ? pic('star', 'tiny').repeat(Math.min(got, 3)) + (got > 3 ? '+' : '') : ''}</span>`;
+    b.innerHTML = `<span class="ride-pic">${pic(g.icon)}</span><span class="ride-name">${g.name}</span>${g.min > S.age ? '<span class="ride-try">도전!</span>' : ''}<span class="ride-got">${got ? pic('star', 'tiny').repeat(Math.min(got, 3)) + (got > 3 ? '+' : '') : ''}</span>`;
     b.addEventListener('click', () => { initAudio(); sfx.pop(); startGame(g.id); });
     grid.appendChild(b);
   });
@@ -95,9 +96,20 @@ function renderMap() {
 }
 function goMap(talk = true) { clearTimers(); hush(); if (window.Dress3D) Dress3D.stop(); cur = null; $('#reward').hidden = true; renderMap(); show('map'); if (talk) say([['어디로 갈까?', 'ko'], ['Where shall we go?', 'en']]); }
 
-function renderDots() { const d = $('#round-dots'); d.innerHTML = ''; for (let i = 0; i < ROUNDS; i++) { const s = document.createElement('span'); s.className = 'rd' + (i < cur.round ? ' on' : ''); d.appendChild(s); } }
-function startGame(id) { clearTimers(); cur = { id, round: 0, locked: false }; show('game'); $('#game-title').textContent = GAMES_META[id].name; $('#host').innerHTML = pic(pick(['bear', 'rabbit', 'cat', 'dog', 'panda', 'lion', 'dino', 'trex', 'chick'])); renderDots(); nextRound(); }
-function nextRound() { if (!cur) return; clearTimers(); if (window.Dress3D) Dress3D.stop(); cur.locked = false; const st = $('#stage'); st.innerHTML = ''; st.className = 'stage'; GAMES[cur.id](st, D(cur.id)); }
+const roundsOf = () => (cur && GAMES_META[cur.id].rounds) || ROUNDS;
+function renderDots() { const d = $('#round-dots'); d.innerHTML = ''; for (let i = 0; i < roundsOf(); i++) { const s = document.createElement('span'); s.className = 'rd' + (i < cur.round ? ' on' : ''); d.appendChild(s); } }
+function startGame(id) { clearTimers(); cur = { id, round: 0, locked: false, seen: new Set() }; show('game'); $('#game-title').textContent = GAMES_META[id].name; $('#host').innerHTML = pic(pick(['bear', 'rabbit', 'cat', 'dog', 'panda', 'lion', 'dino', 'trex', 'chick'])); renderDots(); nextRound(); }
+const FREE_PLAY = ['dress', 'bubble', 'bath', 'piano', 'brush', 'xylo', 'stamp', 'dance', 'potty', 'goodnight'];
+/* 한 판(5문제) 안에서 같은 문제가 다시 나오지 않게, 겹치면 새로 뽑아요 */
+function nextRound() {
+  if (!cur) return; if (window.Dress3D) Dress3D.stop(); const st = $('#stage');
+  for (let t = 0; t < (FREE_PLAY.includes(cur.id) ? 1 : 8); t++) {
+    clearTimers(); cur.locked = false; cur.sig = ''; st.innerHTML = ''; st.className = 'stage'; building = true;
+    try { GAMES[cur.id](st, D(cur.id)); } finally { building = false; }
+    const sig = JSON.stringify([promptParts, cur.sig]); if (!cur.seen.has(sig)) { cur.seen.add(sig); break; }
+  }
+  say(promptParts);
+}
 const PRAISE = [['잘했어!', 'Great job!'], ['최고야!', 'Wonderful!'], ['우와, 대단해!', 'Amazing!'], ['멋지다!', 'Good job!'], ['짝짝짝!', 'Yay!']];
 function win(parts = []) {
   if (locked()) return; cur.locked = true; cur.round++;
@@ -105,7 +117,7 @@ function win(parts = []) {
   const [pk, pe] = pick(PRAISE); sfx.ding(); burst(); showPraise(pk); hostDo('dance');
   say([...parts, [pk, 'ko'], [pe, 'en']]);
   const len = 1800 + parts.length * 900;
-  if (cur.round >= ROUNDS) later(giveSticker, len); else later(nextRound, len + 400);
+  if (cur.round >= roundsOf()) later(giveSticker, len); else later(nextRound, len + 400);
 }
 function oops(el, parts) { sfx.boop(); hostDo('tilt'); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } if (parts) say(parts); }
 const STICKERS = ['bear', 'rabbit', 'cat', 'dog', 'panda', 'pig', 'lion', 'tiger', 'monkey', 'elephant', 'giraffe', 'penguin', 'frog', 'duck', 'chick', 'dino', 'trex', 'whale', 'octopus', 'turtle', 'butterfly', 'ladybug', 'snail', 'sun', 'moon', 'star', 'flower', 'heart', 'gift', 'cake', 'strawberry', 'cherry', 'car', 'bus', 'balloon'];
