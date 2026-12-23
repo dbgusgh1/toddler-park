@@ -26,8 +26,8 @@
     const stop = () => { if (!holding) return; const short = performance.now() - t0 < 350; holding = false; cancelAnimationFrame(raf); set(0); if (short) toast(msg); };
     btn.addEventListener('pointerup', stop); btn.addEventListener('pointercancel', stop); btn.addEventListener('contextmenu', e => e.preventDefault());
     btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onDone(); } }); }
-  holdBtn($('#btn-home'), 900, () => goMap(), '🏠 꾹 누르면 놀이공원으로 가요');
-  holdBtn($('#btn-parent'), 1500, openParent, '⚙️ 부모님은 꾹 눌러 주세요');
+  holdBtn($('#btn-home'), 900, () => goMap(), '집 버튼을 꾹 누르면 놀이공원으로 가요');
+  holdBtn($('#btn-parent'), 1500, openParent, '부모님은 꾹 눌러 주세요');
 
   let resetArm = false;
   function openParent() { hush(); resetArm = false; $('#reset-note').textContent = '한 번 더 누르면 지워져요.'; renderParent(); show('parent'); }

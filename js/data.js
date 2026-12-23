@@ -57,12 +57,12 @@ const CATS = [
 ];
 const GAME_LIST = [
   ['wordfind', 'hangul', '낱말 찾기', 'apple', 2], ['balloon', 'hangul', '자음 풍선', 'balloon_pink', 3], ['trace', 'hangul', '글자 따라 쓰기', 'star', 3],
-  ['firstsound', 'hangul', '첫소리 찾기', 'giraffe', 4], ['hanbuild', 'hangul', '글자 만들기', 'gift', 4],
-  ['engword', 'english', 'English Words', 'dog', 2], ['colorpop', 'english', 'Color Pop', 'balloon_red', 2], ['abc', 'english', 'ABC 풍선', 'ball', 3], ['engcount', 'english', 'Count in English', 'cherry', 3],
+  ['firstsound', 'hangul', '첫소리 찾기', 'giraffe', 4], ['hanbuild', 'hangul', '글자 만들기', 'gift', 4], ['train', 'hangul', '한글 기차', 'bus', 4], ['bubble', 'hangul', '비눗방울 팡팡', 'chick', 2],
+  ['engword', 'english', 'English Words', 'dog', 2], ['colorpop', 'english', 'Color Pop', 'balloon_red', 2], ['abc', 'english', 'ABC 풍선', 'ball', 3], ['engcount', 'english', 'Count in English', 'cherry', 3], ['mart', 'english', '영어 마트', 'basket', 3],
   ['egg', 'number', '공룡알 깨기', 'egg', 2], ['apple', 'number', '사과 바구니', 'basket', 2], ['fish', 'number', '몇 마리일까?', 'fish', 2], ['drum', 'number', '둥둥 북 치기', 'drum', 2],
   ['cake', 'number', '생일 케이크', 'cake', 2], ['frog', 'number', '개구리 점프', 'frog', 3], ['bug', 'number', '무당벌레 점', 'ladybug', 2],
-  ['sound', 'nature', '누구 소리일까?', 'dog', 2], ['shadow', 'nature', '그림자 찾기', 'dino', 2], ['size', 'nature', '큰 거 작은 거', 'elephant', 2], ['feed', 'nature', '동물 밥 주기', 'carrot', 2],
-  ['sort', 'colorshape', '색깔 바구니', 'strawberry', 2], ['cham', 'colorshape', '색깔 카멜레온', 'balloon_green', 2], ['shape', 'colorshape', '모양 맞추기', 'triangle_red', 2],
-  ['memory', 'think', '짝꿍 카드', 'panda', 2], ['puzzle', 'think', '그림 퍼즐', 'lion', 2], ['hide', 'think', '어디 숨었니?', 'house', 3],
-  ['feel', 'life', '기분 친구', 'face_joy', 3], ['brush', 'life', '치카치카', 'germ', 2], ['dress', 'life', '3D 옷 입히기', 'wear_raincoat', 2]
+  ['sound', 'nature', '누구 소리일까?', 'tiger', 2], ['shadow', 'nature', '그림자 찾기', 'cat', 2], ['size', 'nature', '큰 거 작은 거', 'elephant', 2], ['feed', 'nature', '동물 밥 주기', 'carrot', 2],
+  ['sort', 'colorshape', '색깔 바구니', 'strawberry', 2], ['cham', 'colorshape', '색깔 공룡', 'dino', 2], ['shape', 'colorshape', '모양 맞추기', 'triangle_red', 2],
+  ['memory', 'think', '짝꿍 카드', 'panda', 2], ['puzzle', 'think', '그림 퍼즐', 'lion', 2], ['hide', 'think', '어디 숨었니?', 'house', 3], ['peek', 'think', '까꿍 놀이', 'rabbit', 2],
+  ['feel', 'life', '기분 친구', 'face_joy', 3], ['brush', 'life', '치카치카', 'germ', 2], ['dress', 'life', '3D 옷 입히기', 'wear_raincoat', 2], ['bath', 'life', '목욕 놀이', 'duck', 2], ['piano', 'life', '동물 피아노', 'lion', 2]
 ].map(([id, cat, name, icon, min]) => ({ id, cat, name, icon, min }));

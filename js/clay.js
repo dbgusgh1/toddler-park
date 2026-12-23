@@ -44,7 +44,7 @@
   const BLACK = 0x2b211c, WHITE = 0xffffff, BLUSH = 0xff9aac;
   function eyes(g, y, z, sp = 0.34, r = 0.13, big) {
     [-1, 1].forEach(s => {
-      if (big) S(g, WHITE, s * sp, y, z - 0.02, r * 1.7, r * 1.7, r * 1.2);
+      if (big) S(g, WHITE, s * sp, y, z - r * 0.95, r * 1.9, r * 1.9, r * 1.2);
       S(g, BLACK, s * sp, y, z, r, r * 1.15, r * 0.7, { r: 0.15, cc: 1 });
       S(g, WHITE, s * sp - r * 0.3, y + r * 0.4, z + r * 0.55, r * 0.33, r * 0.33, r * 0.15, { r: 0.1 });
     });
@@ -77,7 +77,7 @@
     eyes(g, o.eyeY ?? 1.32, fz + 0.06, o.eyeSp ?? 0.34, 0.13, o.bigEyes);
     if (o.patches) [-1, 1].forEach(s => { const m = S(g, BLACK, s * 0.34, 1.3, 0.78, 0.22, 0.26, 0.1); m.rotation.z = s * 0.5; });
     if (o.patches) eyes(g, 1.32, fz + 0.12, 0.34, 0.12);
-    blush(g, 1.02, 0.83);
+    blush(g, 1.02, 0.655);
     const sn = o.snout;
     if (sn === 'bear') { S(g, o.snoutC ?? 0xf4d8b8, 0, 1.0, 0.82, 0.32, 0.24, 0.16); S(g, BLACK, 0, 1.08, 0.97, 0.1, 0.07, 0.06, { cc: 1, r: 0.2 }); smile(g, 0.93, 0.97, 0.06); }
     if (sn === 'cat') { [-1, 1].forEach(s => S(g, o.snoutC ?? 0xfff3e6, s * 0.11, 0.98, 0.86, 0.15, 0.12, 0.08)); S(g, 0xf27d95, 0, 1.06, 0.92, 0.06, 0.045, 0.04); [-1, 1].forEach(s => [0, 1].forEach(k => cyl(g, 0x8e6a55, 0.008, 0.008, 0.5, s * 0.55, 1.02 - k * 0.07, 0.8, 0, 0, Math.PI / 2 + s * (0.1 - k * 0.2), 6))); }
@@ -133,7 +133,7 @@
     cherry: () => { const g = new T.Group(); S(g, 0xd6203a, -0.45, -0.4, 0, 0.5); S(g, 0xd6203a, 0.45, -0.5, 0, 0.5); tube(g, 0x5a8f2e, [[-0.45, 0, 0], [-0.2, 0.7, 0], [0.1, 1.0, 0]], 0.04); tube(g, 0x5a8f2e, [[0.45, -0.1, 0], [0.3, 0.6, 0], [0.1, 1.0, 0]], 0.04); return g; },
     carrot: () => { const g = new T.Group(); const c = cone(g, 0xff8a1f, 0.5, 2.0, 0, -0.2, 0, Math.PI); [-0.2, 0, 0.2].forEach(x => { const l = cap(g, 0x5fb84a, 0.1, 0.5, x, 1.15, 0, 0, 0, x * 1.5); }); [0.2, -0.3, -0.7].forEach(y => tor(g, 0xe0741a, 0.38 + y * 0.18, 0.015, 0, y, 0, Math.PI / 2, 0, 0, Math.PI)); return g; },
     watermelon: () => { const g = new T.Group(); cyl(g, 0x3aa04a, 1.2, 1.2, 0.6, 0, 0, 0, Math.PI / 2, 0, 0, 40).geometry = new T.CylinderGeometry(1.2, 1.2, 0.6, 40, 1, false, 0, Math.PI); const r = cyl(g, 0xfff3c2, 1.08, 1.08, 0.62, 0, 0, 0, Math.PI / 2, 0, 0); r.geometry = new T.CylinderGeometry(1.08, 1.08, 0.62, 40, 1, false, 0, Math.PI); const f = cyl(g, 0xff4d5e, 0.98, 0.98, 0.64, 0, 0, 0, Math.PI / 2, 0, 0); f.geometry = new T.CylinderGeometry(0.98, 0.98, 0.64, 40, 1, false, 0, Math.PI); g.children.forEach(m => m.rotation.set(Math.PI / 2, 0, Math.PI / 2)); [[-0.4, 0.3], [0, 0.55], [0.4, 0.3], [-0.2, 0.15], [0.2, 0.15]].forEach(([x, y]) => S(g, 0x2b211c, x, y - 0.05, 0.34, 0.06, 0.09, 0.03)); g.position.y = -0.4; const w = new T.Group(); w.add(g); w.rotation.y = Math.PI / 2; const w2 = new T.Group(); w2.add(w); w2.rotation.z = Math.PI / 2; const w3 = new T.Group(); w3.add(w2); return w3; },
-    cheese: () => { const g = new T.Group(); const s = new T.Shape(); s.moveTo(-1, -0.5); s.lineTo(1.1, -0.5); s.lineTo(1.1, 0.5); s.lineTo(-1, -0.5); ext(g, 0xffd23f, s, 0.9, 0, 0, 0, 0.12, 0, -0.5, 0); [[0.5, -0.1, 0.4], [0.2, -0.3, 0.45], [0.75, 0.15, 0.3]].forEach(p => S(g, 0xe6ad1f, ...p, 0.1, 0.1, 0.06)); return g; },
+    cheese: () => { const g = new T.Group(), w = new T.Group(); const sh = new T.Shape(); sh.moveTo(-1.1, -0.55); sh.lineTo(1.0, -0.55); sh.lineTo(1.0, 0.75); sh.lineTo(-1.1, -0.35); ext(g, 0xffc928, sh, 0.9, 0, 0, 0, 0.12); [[0.62, 0.2, 0.2], [0.05, -0.18, 0.15], [0.6, -0.38, 0.13], [-0.5, -0.42, 0.1]].forEach(([x, y, r]) => S(g, 0xd9930f, x, y, 0.57, r, r, 0.03)); g.rotation.y = -0.45; g.rotation.x = 0.15; w.add(g); return w; },
     bone: () => { const g = new T.Group(); cap(g, 0xfff6e6, 0.22, 1.6, 0, 0, 0, 0, 0, Math.PI / 2); [[-1, 0.2], [-1, -0.2], [1, 0.2], [1, -0.2]].forEach(([x, y]) => S(g, 0xfff6e6, x, y, 0, 0.3)); return g; },
     bamboo: () => { const g = new T.Group(); [0, 1, 2].forEach(i => { cyl(g, 0x7cc46a, 0.24, 0.24, 0.8, 0, -0.85 + i * 0.85, 0); tor(g, 0x5aa04a, 0.25, 0.05, 0, -0.45 + i * 0.85, 0, Math.PI / 2); }); [[0.3, 0.6, -0.6], [-0.3, 0.2, 0.6]].forEach(([x, y, r]) => { const l = S(g, 0x5fb84a, x, y, 0, 0.4, 0.1, 0.16); l.rotation.z = r; }); return g; },
     honey: () => { const g = new T.Group(); S(g, 0xf2a23a, 0, -0.1, 0, 1, 0.85, 1); cyl(g, 0xf2a23a, 0.6, 0.7, 0.3, 0, 0.75, 0); cyl(g, 0xe8392e, 0.7, 0.7, 0.18, 0, 0.6, 0); S(g, 0xffd23f, 0.35, 0.55, 0.7, 0.18, 0.4, 0.1); return g; },

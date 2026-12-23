@@ -37,7 +37,7 @@ GAMES.trace = (st, d) => {
   setPrompt(`${L} 따라 그려 볼까?`, [[`${eul(j[1])} 따라 그려 볼까? 초록 점에서 시작해!`, 'ko']]);
   const card = mk('letter-card small', `${pic(j[2])}<em>${W[j[2]].ko}</em>`);
   const box = mk('trace-box'); const cv = document.createElement('canvas'); box.appendChild(cv);
-  const reset = document.createElement('button'); reset.className = 'small-btn'; reset.textContent = '🔄 다시';
+  const reset = document.createElement('button'); reset.className = 'small-btn'; reset.innerHTML = ic('again') + '다시';
   st.append(card, box, reset);
   const ctx = cv.getContext('2d'); const strokes = STROKES[L]; let Wd = 0, ink = [], done = false, drawing = false, last = null;
   const pts = []; strokes.forEach(s => { for (let i = 0; i < s.length - 1; i++) { const [x1, y1] = s[i], [x2, y2] = s[i + 1]; const m = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 0.035)); for (let t = 0; t <= m; t++) pts.push({ x: x1 + (x2 - x1) * t / m, y: y1 + (y2 - y1) * t / m, hit: false }); } });
@@ -191,8 +191,8 @@ GAMES.cake = (st, d) => {
   setPrompt(`${n}살 케이크! 초를 꽂아요`, [[`${CNT_KO[n]} 살 생일 케이크야! 초를 ${CNT_KO[n]} 개 꽂아 줘`, 'ko']]);
   const wrap = mk('cake-wrap', `<div class="candles"></div><div class="cake-pic">${pic('cake')}<span class="age"><b>${n}</b>살</span></div>`);
   const candles = wrap.querySelector('.candles'); const CC = ['#FF6A3D', '#3DA5FF', '#2FB36B', '#B57BFF', '#FFB400'];
-  const add = document.createElement('button'); add.className = 'big-btn'; add.textContent = '🕯️ 꽂기';
-  const blow = document.createElement('button'); blow.className = 'big-btn'; blow.textContent = '🌬️ 후~'; blow.hidden = true;
+  const add = document.createElement('button'); add.className = 'big-btn'; add.innerHTML = ic('candle') + '꽂기';
+  const blow = document.createElement('button'); blow.className = 'big-btn'; blow.innerHTML = ic('wind') + '후~'; blow.hidden = true;
   add.addEventListener('click', () => { if (done || locked()) return; c++; const k = document.createElement('span'); k.className = 'candle'; k.style.setProperty('--c1', CC[(c - 1) % CC.length]); k.innerHTML = '<i class="flame"></i>'; candles.appendChild(k); sfx.pop(); say([[NUM_KO[c], 'ko']]);
     if (c === n) { done = true; add.hidden = true; later(() => { blow.hidden = false; say([[`${CNT_KO[n]} 살! 후~ 불어 볼까?`, 'ko']]); }, 700); } });
   blow.addEventListener('click', () => { if (locked()) return; blow.hidden = true; sfx.whoosh(); candles.querySelectorAll('.candle').forEach(k => k.classList.add('out')); later(() => win([['생일 축하해!', 'ko'], ['Happy birthday!', 'en']]), 500); });
@@ -236,7 +236,7 @@ GAMES.bug = (st, d) => {
 GAMES.sound = (st, d) => {
   const opts = sample(ANIMAL_SOUNDS, K(d)); const ans = pick(opts);
   setPrompt('누구 소리일까?', [['잘 들어 봐! 누구 소리일까?', 'ko']]);
-  const sb = document.createElement('button'); sb.className = 'sound-btn'; sb.textContent = '🔊'; sb.setAttribute('aria-label', '소리 다시 듣기');
+  const sb = document.createElement('button'); sb.className = 'sound-btn'; sb.innerHTML = ic('sound'); sb.setAttribute('aria-label', '소리 다시 듣기');
   const play = async () => { sb.classList.remove('ping'); void sb.offsetWidth; sb.classList.add('ping'); hush(); const ok = await playClip('snd/' + ans[0] + '.mp3'); if (!ok) say([[ans[1] + '! ' + ans[1] + '!', 'ko']]); };
   sb.addEventListener('click', () => { initAudio(); play(); }); later(play, 1700);
   st.append(sb, picChoices(opts.map(o => o[0]), (k, b) => { const o = opts.find(x => x[0] === k);
@@ -266,11 +266,11 @@ GAMES.feed = (st, d) => {
   const opts = sample(FOODS, K(d)); const ans = pick(opts); const [an, food] = ans; let done = false;
   const fname = f => FOOD_NAME[f] || [W[f].ko, W[f].en];
   setPrompt(`${iga(W[an].ko)} 배고파요!`, [[`${iga(W[an].ko)} 배고프대! 맛있는 걸 줘 볼까?`, 'ko']]);
-  const pet = mk('pet', pic(an, 'pet-pic') + '<span class="bubble">🍽️</span>'); const face = pet.querySelector('img'), bub = pet.querySelector('.bubble');
+  const pet = mk('pet', pic(an, 'pet-pic') + '<span class="bubble">' + ic('dish') + '</span>'); const face = pet.querySelector('img'), bub = pet.querySelector('.bubble');
   const tray = mk('pile');
   shuffle([...opts]).forEach(([a2, f]) => { const el = draggable(f); tray.appendChild(el);
     const give = () => { if (done || locked()) return false;
-      if (f === food) { done = true; el.classList.add('gone'); bub.textContent = '😋'; face.classList.remove('yum'); void face.offsetWidth; face.classList.add('yum'); sfx.pop(); const [fk, fe] = fname(f);
+      if (f === food) { done = true; el.classList.add('gone'); bub.innerHTML = ic('heart'); face.classList.remove('yum'); void face.offsetWidth; face.classList.add('yum'); sfx.pop(); const [fk, fe] = fname(f);
         later(() => win([[`냠냠! ${eun(W[an].ko)} ${eul(fk)} 좋아해!`, 'ko'], [`Yummy ${fe}!`, 'en']]), 400); return true; }
       pet.classList.remove('shake'); void pet.offsetWidth; pet.classList.add('shake'); say([[`${eun(W[an].ko)} ${eul(fname(f)[0])} 안 먹는대. 다른 걸 줘 볼까?`, 'ko']]); return false; };
     dragTo(el, [pet], give, d === 0 ? give : () => say([[fname(f)[0], 'ko'], [fname(f)[1], 'en']])); });
@@ -293,15 +293,11 @@ GAMES.sort = (st, d) => {
     dragTo(el, bs, put, d === 0 ? () => { const t = bs.find(b => b.dataset.c === c); if (!put(t)) sfx.boop(); } : () => say([[`${eun(nm(f)[0])} ${ya(C.ko)}!`, 'ko'], [C.en, 'en']])); });
   st.append(pile, row);
 };
-function chamSVG() { return `<svg viewBox="0 0 230 160" aria-hidden="true"><defs><radialGradient id="chg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient></defs>
-  <circle cx="44" cy="104" r="22" fill="none" stroke="currentColor" stroke-width="13"/><rect x="78" y="100" width="14" height="40" rx="7" fill="currentColor"/><rect x="134" y="100" width="14" height="40" rx="7" fill="currentColor"/>
-  <ellipse cx="112" cy="84" rx="62" ry="40" fill="currentColor"/><ellipse cx="112" cy="84" rx="62" ry="40" fill="url(#chg)"/><ellipse cx="172" cy="70" rx="38" ry="31" fill="currentColor"/><ellipse cx="172" cy="70" rx="38" ry="31" fill="url(#chg)"/>
-  <path d="M86 62 q14 -14 28 0 q14 -14 28 0" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="6" stroke-linecap="round"/><circle cx="180" cy="58" r="15" fill="#fff"/><circle cx="183" cy="59" r="7" fill="#2B2B2B"/><circle cx="180" cy="55" r="2.5" fill="#fff"/>
-  <ellipse cx="190" cy="80" rx="7" ry="4" fill="#ff9aac" opacity=".8"/><path d="M176 86 q14 10 28 -2" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/></svg>`; }
+const chamHTML = () => `${pic('dino', 'cham-pic')}<span class="cham-tint"></span>`;
 GAMES.cham = (st, d) => {
-  const pool = d <= 1 ? ['red', 'yellow', 'blue', 'green'] : Object.keys(COLORS); const opts = sample(pool, [2, 3, 4, 5][d]); const ans = pick(opts); const C = COLORS[ans]; const GREY = '#B9C4BE';
-  setPrompt(`카멜레온을 ${C.ko}으로!`, [[`카멜레온을 ${C.ko}으로 바꿔 볼까?`, 'ko'], [C.en + '!', 'en']]);
-  const wrap = mk('cham-wrap', chamSVG()); wrap.style.setProperty('--cc', GREY); const row = mk('crayons');
+  const pool = d <= 1 ? ['red', 'yellow', 'blue', 'green'] : Object.keys(COLORS); const opts = sample(pool, [2, 3, 4, 5][d]); const ans = pick(opts); const C = COLORS[ans]; const GREY = '#DCE3E6';
+  setPrompt(`공룡을 ${C.ko}으로!`, [[`공룡을 ${C.ko}으로 바꿔 볼까?`, 'ko'], [C.en + '!', 'en']]);
+  const wrap = mk('cham-wrap', chamHTML()); wrap.style.setProperty('--cc', GREY); const row = mk('crayons');
   opts.forEach(c => { const b = document.createElement('button'); b.className = 'crayon'; b.style.setProperty('--cr', COLORS[c].hex); b.setAttribute('aria-label', COLORS[c].ko);
     b.addEventListener('click', () => { if (locked()) return; wrap.style.setProperty('--cc', COLORS[c].hex);
       if (c === ans) { sfx.pop(); win([[`${iga(C.ko)} 됐어!`, 'ko'], [C.en + '!', 'en']]); }
@@ -399,7 +395,7 @@ GAMES.brush = (st, d) => {
     const now = performance.now(); if (now - lastFx > 110) { lastFx = now; noise(0.06, 0.05); }
     germs.forEach(g => { if (g.hp <= 0) return; const gr = g.el.getBoundingClientRect(); const cx = gr.left + gr.width / 2, cy = gr.top + gr.height / 2;
       if (Math.hypot(e.clientX - cx, e.clientY - cy) < 50) { g.hp--; g.el.style.setProperty('--go', (0.25 + 0.75 * g.hp / HP).toFixed(2)); g.el.style.setProperty('--gs', (0.55 + 0.45 * g.hp / HP).toFixed(2));
-        if (g.hp <= 0) { g.el.remove(); const f = document.createElement('span'); f.className = 'foam'; f.textContent = '🫧'; f.style.left = (cx - r.left - 12) + 'px'; f.style.top = (cy - r.top - 12) + 'px'; m.appendChild(f); setTimeout(() => f.remove(), 950);
+        if (g.hp <= 0) { g.el.remove(); const f = document.createElement('span'); f.className = 'foam'; f.innerHTML = ic('bubble'); f.style.left = (cx - r.left - 12) + 'px'; f.style.top = (cy - r.top - 12) + 'px'; m.appendChild(f); setTimeout(() => f.remove(), 950);
           sfx.pop(); left--; if (left === 0) { m.classList.add('clean'); later(() => win([['반짝반짝 깨끗해!', 'ko'], ['Sparkling clean!', 'en']]), 500); } } } }); };
   m.addEventListener('pointerdown', e => { if (locked()) return; down = true; try { m.setPointerCapture(e.pointerId); } catch (_) { } mv(e); e.preventDefault(); });
   m.addEventListener('pointermove', mv); const up = () => { down = false; }; m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);

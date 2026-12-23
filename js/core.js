@@ -69,6 +69,7 @@ function show(name) { document.querySelectorAll('.screen').forEach(s => s.hidden
 let cur = null; const GAMES = {}; const GAMES_META = {}; GAME_LIST.forEach(g => GAMES_META[g.id] = g);
 const locked = () => !cur || cur.locked;
 let promptParts = [];
+function hostDo(c) { const h = $('#host'); if (!h) return; h.classList.remove('dance', 'tilt'); void h.offsetWidth; h.classList.add(c); }
 function setPrompt(text, parts) { $('#prompt').textContent = text; promptParts = parts || [[text, 'ko']]; say(promptParts); }
 
 function renderMap() {
@@ -85,7 +86,7 @@ function renderMap() {
   GAME_LIST.filter(g => g.cat === c.id && g.min <= S.age).forEach(g => {
     const b = document.createElement('button'); b.className = 'ride';
     const got = S.stickers.filter(s => s.g === g.id).length;
-    b.innerHTML = `<span class="ride-pic">${pic(g.icon)}</span><span class="ride-name">${g.name}</span><span class="ride-got">${got ? '⭐'.repeat(Math.min(got, 3)) + (got > 3 ? '+' : '') : ''}</span>`;
+    b.innerHTML = `<span class="ride-pic">${pic(g.icon)}</span><span class="ride-name">${g.name}</span><span class="ride-got">${got ? pic('star', 'tiny').repeat(Math.min(got, 3)) + (got > 3 ? '+' : '') : ''}</span>`;
     b.addEventListener('click', () => { initAudio(); sfx.pop(); startGame(g.id); });
     grid.appendChild(b);
   });
@@ -95,18 +96,18 @@ function renderMap() {
 function goMap(talk = true) { clearTimers(); hush(); if (window.Dress3D) Dress3D.stop(); cur = null; $('#reward').hidden = true; renderMap(); show('map'); if (talk) say([['어디로 갈까?', 'ko'], ['Where shall we go?', 'en']]); }
 
 function renderDots() { const d = $('#round-dots'); d.innerHTML = ''; for (let i = 0; i < ROUNDS; i++) { const s = document.createElement('span'); s.className = 'rd' + (i < cur.round ? ' on' : ''); d.appendChild(s); } }
-function startGame(id) { clearTimers(); cur = { id, round: 0, locked: false }; show('game'); $('#game-title').textContent = GAMES_META[id].name; renderDots(); nextRound(); }
+function startGame(id) { clearTimers(); cur = { id, round: 0, locked: false }; show('game'); $('#game-title').textContent = GAMES_META[id].name; $('#host').innerHTML = pic(pick(['bear', 'rabbit', 'cat', 'dog', 'panda', 'lion', 'dino', 'trex', 'chick'])); renderDots(); nextRound(); }
 function nextRound() { if (!cur) return; clearTimers(); if (window.Dress3D) Dress3D.stop(); cur.locked = false; const st = $('#stage'); st.innerHTML = ''; st.className = 'stage'; GAMES[cur.id](st, D(cur.id)); }
 const PRAISE = [['잘했어!', 'Great job!'], ['최고야!', 'Wonderful!'], ['우와, 대단해!', 'Amazing!'], ['멋지다!', 'Good job!'], ['짝짝짝!', 'Yay!']];
 function win(parts = []) {
   if (locked()) return; cur.locked = true; cur.round++;
   S.stats[cur.id] = (S.stats[cur.id] || 0) + 1; persist(); renderDots();
-  const [pk, pe] = pick(PRAISE); sfx.ding(); burst(); showPraise(pk);
+  const [pk, pe] = pick(PRAISE); sfx.ding(); burst(); showPraise(pk); hostDo('dance');
   say([...parts, [pk, 'ko'], [pe, 'en']]);
   const len = 1800 + parts.length * 900;
   if (cur.round >= ROUNDS) later(giveSticker, len); else later(nextRound, len + 400);
 }
-function oops(el, parts) { sfx.boop(); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } if (parts) say(parts); }
+function oops(el, parts) { sfx.boop(); hostDo('tilt'); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } if (parts) say(parts); }
 const STICKERS = ['bear', 'rabbit', 'cat', 'dog', 'panda', 'pig', 'lion', 'tiger', 'monkey', 'elephant', 'giraffe', 'penguin', 'frog', 'duck', 'chick', 'dino', 'trex', 'whale', 'octopus', 'turtle', 'butterfly', 'ladybug', 'snail', 'sun', 'moon', 'star', 'flower', 'heart', 'gift', 'cake', 'strawberry', 'cherry', 'car', 'bus', 'balloon'];
 function giveSticker() {
   if (!cur) return; const owned = new Set(S.stickers.map(s => s.e)); const fresh = STICKERS.filter(k => !owned.has(k)); const e = pick(fresh.length ? fresh : STICKERS);

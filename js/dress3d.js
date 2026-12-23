@@ -19,10 +19,10 @@ const Dress3D = (() => {
     setPrompt(`${w.n}! 옷을 입혀 줘요`, [[w.say, 'ko'], [`It's a ${w.en}!`, 'en']]);
     const scene = mk('dress-scene ' + wk); scene.style.setProperty('--w1', w.bg[0]); scene.style.setProperty('--w2', w.bg[1]);
     if (wk === 'rain') for (let i = 0; i < 18; i++) scene.insertAdjacentHTML('beforeend', `<span class="drop" style="left:${rand(2, 98)}%;animation-delay:${(-Math.random()).toFixed(2)}s;animation-duration:${(0.7 + Math.random() * 0.4).toFixed(2)}s"></span>`);
-    if (wk === 'cold') for (let i = 0; i < 16; i++) scene.insertAdjacentHTML('beforeend', `<span class="flake" style="left:${rand(2, 95)}%;animation-delay:${(-Math.random() * 4).toFixed(2)}s;font-size:${rand(14, 24)}px">❄</span>`);
-    scene.insertAdjacentHTML('beforeend', wk === 'hot' ? `<span class="sky-obj sun">${pic('sun')}</span>` : wk === 'rain' ? `<span class="sky-obj cloud">☁️</span>` : '');
+    if (wk === 'cold') for (let i = 0; i < 16; i++) scene.insertAdjacentHTML('beforeend', `<span class="flake" style="left:${rand(2, 95)}%;animation-delay:${(-Math.random() * 4).toFixed(2)}s;font-size:${rand(14, 24)}px">${ic('snow')}</span>`);
+    scene.insertAdjacentHTML('beforeend', wk === 'hot' ? `<span class="sky-obj sun">${pic('sun')}</span>` : wk === 'rain' ? `<span class="sky-obj cloud">${ic('cloud')}</span>` : '');
     const holder = mk('three-holder'); scene.appendChild(holder);
-    scene.insertAdjacentHTML('beforeend', '<span class="rotate-hint">👆 돌려 봐요</span>');
+    scene.insertAdjacentHTML('beforeend', `<span class="rotate-hint">${ic('turn')} 돌려 봐요</span>`);
     const picker = mk('kid-pick'); scene.appendChild(picker);
     const tray = mk('wear-tray'); st.append(scene, tray);
     holder.innerHTML = '<span class="loading">준비 중…</span>';
@@ -58,7 +58,7 @@ const Dress3D = (() => {
       R.render(sc, cam); }
     loop();
     Dress3D.bump = () => { hop = 1; };
-    KIDS.forEach(k => { const b = document.createElement('button'); b.innerHTML = pic(k); b.setAttribute('aria-label', W[k].ko); b.setAttribute('aria-pressed', String(S.kid === k));
+    KIDS.forEach(k => { const b = document.createElement('button'); b.innerHTML = pic('toy_' + k); b.setAttribute('aria-label', W[k].ko); b.setAttribute('aria-pressed', String(S.kid === k));
       b.addEventListener('click', () => { S.kid = k; persist(); picker.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); build(); sfx.pop(); say(both(k)); hop = 1; }); picker.appendChild(b); });
     items.forEach(it => { const [n, e] = ITEMS[it]; const el = document.createElement('span'); el.className = 'drag-item wear'; el.innerHTML = pic('wear_' + it) + `<small>${n}</small>`; tray.appendChild(el);
       const put = () => { if (locked()) return false;
