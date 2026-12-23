@@ -12,7 +12,7 @@ const ROUNDS = 3;
 
 /* ---------- 저장 ---------- */
 const KEY = 'dugeun-park-v2';
-const S = { age: 0, en: true, stats: {}, stickers: [], kid: 'bear', tab: 'hangul' };
+const S = { age: 0, en: true, stats: {}, stickers: [], kid: 'bear', tab: 'hangul', full: false };
 try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && typeof d === 'object') Object.assign(S, d); } catch (e) { }
 if (!Array.isArray(S.stickers)) S.stickers = []; if (!S.stats || typeof S.stats !== 'object') S.stats = {};
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }

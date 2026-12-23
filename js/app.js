@@ -6,7 +6,26 @@
     b.addEventListener('click', () => { initAudio(); sfx.pop(); S.age = a; persist(); show('start'); }); ageRow.appendChild(b); });
   show(S.age ? 'start' : 'age');
 
-  $('#btn-start').addEventListener('click', () => { initAudio(); sfx.fanfare(); goMap(false); say([['두근두근 놀이공원에 온 걸 환영해!', 'ko'], ['Welcome!', 'en'], ['어디로 갈까?', 'ko']]); });
+  /* 전체 화면 */
+  const root = document.documentElement; const reqFull = root.requestFullscreen || root.webkitRequestFullscreen; const exitFull = document.exitFullscreen || document.webkitExitFullscreen;
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const isApp = navigator.standalone === true || (!isFull() && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches); // 홈 화면 아이콘으로 연 경우
+  const canFull = !!reqFull && (document.fullscreenEnabled || document.webkitFullscreenEnabled) !== false;
+  async function goFull(quiet) { try { if (!canFull) throw 0; await reqFull.call(root, { navigationUI: 'hide' }); return true; } catch (e) { if (!quiet) fullHelp(); return false; } }
+  function fullHelp() {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); const site = location.hostname.endsWith('github.io');
+    $('#full-lead').textContent = ios ? '아이폰은 홈 화면에 넣어서 열면 꽉 찬 화면으로 놀 수 있어요.' : '이 화면에서는 바로 켤 수 없어요. 홈 화면에 넣어서 열면 꽉 차게 나와요.';
+    const steps = [...(site ? [] : ['dbgusgh1.github.io/toddler-park 주소로 열기']), ...(ios ? ['Safari에서 공유 버튼 누르기', '"홈 화면에 추가" 누르기'] : ['Chrome에서 오른쪽 위 ⋮ 누르기', '"홈 화면에 추가" 누르기']), '홈 화면의 곰돌이 아이콘으로 열기'];
+    $('#full-steps').innerHTML = steps.map(t => `<li>${t}</li>`).join(''); $('#full-help').hidden = false; $('#btn-full-close').focus();
+  }
+  $('#btn-full-close').addEventListener('click', () => { $('#full-help').hidden = true; });
+  function drawFull() { $('#btn-full').hidden = isApp; $('#btn-full .full-label').textContent = isFull() ? '전체 화면 끄기' : '전체 화면'; $('#panel-full').hidden = isApp;
+    const sf = $('#seg-full'); sf.innerHTML = ''; [[true, '켜기'], [false, '끄기']].forEach(([v, n]) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', String(isFull() === v)); b.addEventListener('click', () => setFull(v)); sf.appendChild(b); }); }
+  async function setFull(on) { if (on) { S.full = await goFull(false); } else { S.full = false; if (isFull()) try { await exitFull.call(document); } catch (e) { } } persist(); drawFull(); }
+  $('#btn-full').addEventListener('click', () => { initAudio(); sfx.pop(); setFull(!isFull()); });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, drawFull)); drawFull();
+
+  $('#btn-start').addEventListener('click', () => { if (S.full && !isApp && !isFull()) goFull(true); initAudio(); sfx.fanfare(); goMap(false); say([['두근두근 놀이공원에 온 걸 환영해!', 'ko'], ['Welcome!', 'en'], ['어디로 갈까?', 'ko']]); });
   $('#btn-say').addEventListener('click', () => { initAudio(); say(promptParts); });
   $('#btn-again').addEventListener('click', () => { $('#reward').hidden = true; sfx.pop(); if (cur) startGame(cur.id); });
   $('#btn-park').addEventListener('click', () => { sfx.pop(); goMap(); });

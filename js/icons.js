@@ -1,5 +1,6 @@
 /* 버튼 그림 — 이모지 대신 써서 어느 기기에서나 똑같이 보여요 */
 const ICONS = {
+  full: '<path d="M10 24V10h14M40 10h14v14M54 40v14H40M24 54H10V40" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
   home: '<path d="M8 30 32 9l24 21" fill="none" stroke="#E8573E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 29v24a4 4 0 0 0 4 4h26a4 4 0 0 0 4-4V29L32 14Z" fill="#FFE2B8"/><rect x="26" y="37" width="12" height="20" rx="4" fill="#B5763A"/>',
   sound: '<path d="M9 25h11l15-12v38L20 39H9a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3Z" fill="currentColor"/><path d="M43 24q7 8 0 16M50 17q13 15 0 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
   gear: '<g fill="#8A7B6E"><circle cx="32" cy="32" r="17"/><g id="t"><rect x="27" y="6" width="10" height="52" rx="4"/><rect x="27" y="6" width="10" height="52" rx="4" transform="rotate(60 32 32)"/><rect x="27" y="6" width="10" height="52" rx="4" transform="rotate(120 32 32)"/></g></g><circle cx="32" cy="32" r="8" fill="#fff"/>',

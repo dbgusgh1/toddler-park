@@ -8,8 +8,11 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#CDEBFA">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="놀이공원">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="img/bear.webp">
-<link rel="apple-touch-icon" href="img/bear.webp">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
@@ -400,6 +403,12 @@ body{background:#CBEEFF}body::after{display:none}
 .trace-box{position:relative;width:min(84vw,360px,44vh);aspect-ratio:1;background:#fff;border-radius:32px;box-shadow:var(--clay);touch-action:none}.trace-box canvas{width:100%;height:100%;display:block;touch-action:none}
 .cham-wrap{position:relative;isolation:isolate;aspect-ratio:1;width:min(70vw,300px)}.cham-pic{width:100%;filter:grayscale(1) brightness(1.45) contrast(1.1)}.cham-tint{position:absolute;inset:0;background:var(--cc);mix-blend-mode:multiply;transition:background .6s;-webkit-mask:url(img/dino.webp) center/100% 100%;mask:url(img/dino.webp) center/100% 100%}
 .mud{width:14%}
+/* 전체 화면 */
+.full-btn{display:flex;align-items:center}
+.sheet{position:fixed;inset:0;z-index:55;background:rgba(58,44,34,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet ol{margin:0;padding-left:1.4em;text-align:left;font-size:19px;line-height:1.6;word-break:keep-all}.sheet .ptext{font-size:17px;word-break:keep-all}.sheet .big-btn{font-size:24px;padding:13px 28px}
+#app:fullscreen,html:fullscreen{background:#CBEEFF}
+@media (display-mode:standalone),(display-mode:fullscreen){#app{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -428,6 +437,7 @@ body{background:#CBEEFF}body::after{display:none}
     <h1 class="title">두근두근<br>놀이공원</h1>
     <p class="hint"><span data-ic="sound"></span> 소리를 켜 주세요</p>
     <button id="btn-start" class="big-btn">놀러 가자!</button>
+    <button id="btn-full" class="small-btn full-btn" hidden><span data-ic="full"></span><span class="full-label">전체 화면</span></button>
     <p class="note">아이폰은 무음 모드를 꺼야 소리가 나요. 놀이 중 집 버튼은 꾹 눌러야 나가져요.</p>
   </section>
 
@@ -469,6 +479,7 @@ body{background:#CBEEFF}body::after{display:none}
     </header>
     <div class="parent-body">
       <div class="panel"><h3>아이 나이</h3><div class="seg" id="seg-age"></div><p class="ptext">만 2세는 톡 누르기 위주, 만 3세는 끌기·글자 모양, 만 4세는 글자 만들기·영어 알파벳까지 나와요. 한 놀이를 8번 성공하면 한 단계 더 어려워져요.</p></div>
+      <div class="panel" id="panel-full"><h3>전체 화면</h3><div class="seg" id="seg-full"></div><p class="ptext">켜 두면 "놀러 가자!"를 누를 때마다 화면이 꽉 차게 열려요.</p></div>
       <div class="panel"><h3>영어 함께 듣기</h3><div class="seg" id="seg-en"></div><p class="ptext">켜 두면 정답을 맞혔을 때 "사과! Apple!"처럼 한국어와 영어를 같이 들려줘요. 영어 탭은 항상 영어로 나와요.</p></div>
       <div class="panel"><h3>얼마나 놀았나요</h3><div class="prog" id="prog"></div></div>
       <div class="panel"><h3>처음부터</h3><button class="small-btn danger" id="btn-reset">스티커와 기록 지우기</button><p class="ptext" id="reset-note">한 번 더 누르면 지워져요.</p></div>
@@ -479,6 +490,14 @@ body{background:#CBEEFF}body::after{display:none}
 <div id="fx" aria-hidden="true"></div>
 <div id="praise" aria-live="polite"></div>
 <div id="toast" role="status"></div>
+<div id="full-help" class="sheet" hidden>
+  <div class="reward-card" role="dialog" aria-modal="true" aria-labelledby="full-title">
+    <h2 id="full-title">전체 화면으로 놀기</h2>
+    <p id="full-lead" class="ptext"></p>
+    <ol id="full-steps"></ol>
+    <button id="btn-full-close" class="big-btn">알겠어요</button>
+  </div>
+</div>
 <div id="reward" hidden>
   <div class="reward-card">
     <h2>스티커를 받았어요!</h2>
