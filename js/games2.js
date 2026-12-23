@@ -62,7 +62,7 @@ GAMES.train = (st, d) => {
   const tr = mk('train', `<div class="engine"><span class="smoke"></span>${pic('bear')}<i></i><i></i></div>` + need.map((c, i) => `<div class="car" style="--cc:${['#4DABF7', '#69DB7C'][i % 2]}"><b>${c}</b><i></i><i></i></div>`).join(''));
   const cars = [...tr.querySelectorAll('.car')]; cars[0].classList.add('next'); const tray = mk('choices');
   shuffle([...need, ...extra]).forEach(c => { const b = document.createElement('button'); b.className = 'choice letter'; b.innerHTML = `<b>${c}</b>`; tray.appendChild(b);
-    b.addEventListener('click', () => { if (locked() || b.disabled) return;
+    b.addEventListener('click', () => { if (locked() || b.disabled || pos >= need.length) return;
       if (c === need[pos]) { cars[pos].classList.add('on'); cars[pos].classList.remove('next'); b.style.visibility = 'hidden'; b.disabled = true; pos++; sfx.pop(); if (cars[pos]) cars[pos].classList.add('next');
         if (pos === need.length) { say([[c, 'ko']]); later(() => { tr.classList.add('go'); sfx.whoosh(); win([['칙칙폭폭!', 'ko'], [w + '!', 'ko'], en(k)]); }, 700); } else say([[c, 'ko']]); }
       else oops(b, [[c, 'ko'], [`${need[pos]} 글자를 찾아 봐!`, 'ko']]); }); });

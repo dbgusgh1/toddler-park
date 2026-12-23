@@ -70,7 +70,7 @@ GAMES.firstsound = (st, d) => {
   const row = mk('choices');
   opts.forEach(x => { const b = document.createElement('button'); b.className = 'choice letter'; b.innerHTML = `<b>${x}</b>`;
     b.addEventListener('click', () => { if (locked()) return;
-      if (x === c) { b.classList.add('right'); st.querySelector('.word-pic em').textContent = w.ko; win([[`${nm}!`, 'ko'], [`${w.ko}는 ${nm}로 시작해!`, 'ko']]); }
+      if (x === c) { b.classList.add('right'); st.querySelector('.word-pic em').textContent = w.ko; win([[`${nm}!`, 'ko'], [`${eun(w.ko)} ${nm}${nm === '리을' ? '로' : '으로'} 시작해!`, 'ko']]); }
       else { b.disabled = true; oops(b, [[`${first}, ${first}. 다시 들어 봐!`, 'ko']]); } });
     row.appendChild(b); });
   st.append(row);

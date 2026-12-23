@@ -34,7 +34,7 @@ const sfx = {
 };
 async function loadBuf(url) { if (BUF[url] !== undefined) return BUF[url]; BUF[url] = null; try { const r = await fetch(url); const a = await r.arrayBuffer(); BUF[url] = await new Promise((ok, no) => ac.decodeAudioData(a, ok, no)); } catch (e) { BUF[url] = null; } return BUF[url]; }
 let clipSrc = null;
-async function playClip(url, vol = 0.9) { if (!ac) return false; const b = await loadBuf(url); if (!b) return false; try { if (clipSrc) clipSrc.stop(); } catch (e) { } const s = ac.createBufferSource(); s.buffer = b; const g = ac.createGain(); g.gain.value = vol; s.connect(g); g.connect(ac.destination); s.start(); clipSrc = s; return new Promise(r => s.onended = () => r(true)); }
+async function playClip(url, vol = 0.9, my) { if (!ac) return false; const b = await loadBuf(url); if (!b) return false; if (my !== undefined && my !== sayToken) return true; try { if (clipSrc) clipSrc.stop(); } catch (e) { } const s = ac.createBufferSource(); s.buffer = b; const g = ac.createGain(); g.gain.value = vol; s.connect(g); g.connect(ac.destination); s.start(); clipSrc = s; return new Promise(r => s.onended = () => r(true)); }
 
 /* ---------- 목소리: 녹음(VOX)이 있으면 녹음, 없으면 기기 음성 ---------- */
 const VOX = window.VOX || {}; // "ko|사과" -> "vox/ko/xxx.mp3"
@@ -44,14 +44,33 @@ if ('speechSynthesis' in window) { loadVoices(); try { speechSynthesis.onvoicesc
 let sayToken = 0;
 function hush() { sayToken++; try { speechSynthesis.cancel(); } catch (e) { } try { if (clipSrc) clipSrc.stop(); } catch (e) { } }
 function ttsOnce(text, lang) { return new Promise(res => { if (!('speechSynthesis' in window)) return res(); try { const u = new SpeechSynthesisUtterance(text); u.lang = lang === 'en' ? 'en-US' : 'ko-KR'; const v = voices[lang]; if (v) u.voice = v; u.rate = lang === 'en' ? 0.85 : 0.92; u.pitch = 1.15; let done = false; const fin = () => { if (!done) { done = true; res(); } }; u.onend = fin; u.onerror = fin; setTimeout(fin, 600 + text.length * 260); speechSynthesis.speak(u); } catch (e) { res(); } }); }
+const voxKey = (t, lang) => lang + '|' + t.replace(/[!?.~,]+$/g, '').trim();
+/* 말 → 녹음 목록. 통째로 없으면 문장, 그래도 없으면 쉼표로 나눠 찾아요. 하나라도 없으면 null(기기 음성) */
+function clipsFor(t, lang) {
+  const one = VOX[voxKey(t, lang)]; if (one) return [one];
+  const out = []; for (const s of t.trim().split(/(?<=[.!?~])\s+/)) { if (!/[\p{L}\p{N}]/u.test(s)) continue; const f = VOX[voxKey(s, lang)]; if (f) { out.push(f); continue; }
+    const cs = s.split(/,\s*/).map(x => VOX[voxKey(x, lang)]); if (cs.length < 2 || cs.some(x => !x)) return null; out.push(...cs); }
+  return out.length ? out : null;
+}
+/* 녹음은 파일 하나이거나 [묶음 파일, 시작, 길이] */
+const PACK = {}, recent = [];
+function loadPack(url) { return PACK[url] || (PACK[url] = fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { delete PACK[url]; return null; })); }
+async function playVox(f, my) {
+  if (typeof f === 'string') return playClip(f, 0.9, my); if (!ac) return false;
+  const id = f.join(':'); if (!BUF[id]) { const p = await loadPack(f[0]); if (!p) return false; try { BUF[id] = await new Promise((ok, no) => ac.decodeAudioData(p.slice(f[1], f[1] + f[2]), ok, no)); } catch (e) { return false; } }
+  recent.push(id); if (recent.length > 60) { const old = recent.shift(); if (!recent.includes(old)) delete BUF[old]; } /* 메모리 아끼기 */
+  return playClip(id, 0.95, my);
+}
 /* say([['사과', 'ko'], ['Apple', 'en']]) — 영어는 설정이 꺼져 있으면 빼요 */
 async function say(parts) {
   if (typeof parts === 'string') parts = [[parts, 'ko']];
   hush(); const my = sayToken;
+  parts.forEach(([t, l]) => { if (t && l === 'ko') (clipsFor(t, l) || []).forEach(f => Array.isArray(f) && loadPack(f[0])); }); // 미리 받아 두기
   for (const [t, lang] of parts) {
     if (my !== sayToken) return; if (!t || (lang === 'en' && !S.en && !(cur && GAMES_META[cur.id]?.cat === 'english'))) continue;
-    const f = VOX[lang + '|' + t.replace(/[!?.~,]+$/g, '').trim()];
-    if (f) { const ok = await playClip(f); if (ok) { await wait(120); continue; } }
+    const list = clipsFor(t, lang); let ok = !!list;
+    for (const f of list || []) { if (my !== sayToken) return; ok = await playVox(f, my) && ok; if (my !== sayToken) return; await wait(90); }
+    if (ok) continue;
     if (my !== sayToken) return; await ttsOnce(t, lang);
   }
 }
@@ -115,9 +134,8 @@ function win(parts = []) {
   if (locked()) return; cur.locked = true; cur.round++;
   S.stats[cur.id] = (S.stats[cur.id] || 0) + 1; persist(); renderDots();
   const [pk, pe] = pick(PRAISE); sfx.ding(); burst(); showPraise(pk); hostDo('dance');
-  say([...parts, [pk, 'ko'], [pe, 'en']]);
-  const len = 1800 + parts.length * 900;
-  if (cur.round >= roundsOf()) later(giveSticker, len); else later(nextRound, len + 400);
+  const me = cur, next = cur.round >= roundsOf() ? giveSticker : nextRound; /* 말이 끝나면 다음 문제로(최소 2초, 최대 10초) */
+  Promise.all([Promise.race([say([...parts, [pk, 'ko'], [pe, 'en']]), wait(10000)]), wait(2000)]).then(() => { if (cur === me && me.locked) later(next, 300); });
 }
 function oops(el, parts) { sfx.boop(); hostDo('tilt'); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } if (parts) say(parts); }
 const STICKERS = ['bear', 'rabbit', 'cat', 'dog', 'panda', 'pig', 'lion', 'tiger', 'monkey', 'elephant', 'giraffe', 'penguin', 'frog', 'duck', 'chick', 'dino', 'trex', 'whale', 'octopus', 'turtle', 'butterfly', 'ladybug', 'snail', 'sun', 'moon', 'star', 'flower', 'heart', 'gift', 'cake', 'strawberry', 'cherry', 'car', 'bus', 'balloon'];
